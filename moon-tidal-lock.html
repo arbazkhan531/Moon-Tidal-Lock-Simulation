@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why we always see the same face of the Moon</title>
+<style>
+:root{--bg:#f6f7fb;--fg:#1b2030;--card:#fff;--mut:#5b6478;--bd:#d8dce8;--acc:#2a6fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1119;--fg:#e8ebf4;--card:#161c2a;--mut:#9aa3b8;--bd:#2a3347;--acc:#6aa9ec}}
+:root[data-theme="dark"]{--bg:#0d1119;--fg:#e8ebf4;--card:#161c2a;--mut:#9aa3b8;--bd:#2a3347;--acc:#6aa9ec}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:14px}
+h1{font-size:1.3rem;margin:4px 0 2px}p.sub{margin:0 0 12px;color:var(--mut)}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;background:#05070d}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+button,select{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);cursor:pointer}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+label{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:.9rem}
+input[type=range]{width:140px}
+.msg{margin:8px 0 0;padding:8px 10px;border-radius:8px;background:rgba(106,169,236,.14);font-size:.92rem}
+.obs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.obs .card{padding:8px;border-width:2px}.obs canvas{width:100%;max-width:140px;margin:0 auto}
+.cap{font-size:.8rem;color:var(--mut);margin-top:6px;line-height:1.35}.cap b{color:var(--fg)}
+ul{margin:6px 0 0;padding-left:20px;color:var(--mut);font-size:.92rem}
+.guide{margin-bottom:12px;border-left:4px solid var(--acc)}.guide h2{font-size:1.05rem;margin:4px 0}.guide p{margin:0 0 6px}.gh{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.82rem}.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--bd);cursor:pointer}.dots i.on{background:var(--acc)}button:disabled{opacity:.4;cursor:default}.src{margin-top:12px;font-size:.82rem;color:var(--mut)}.src a{color:var(--acc)}.src ul{font-size:.82rem}
+</style></head><body><div class="wrap">
+<h1>Why we always see the same face of the Moon</h1>
+<p class="sub">Tidal locking: the Moon spins exactly once per orbit. Sizes and distances are not to scale.</p>
+<div class="card guide" id="guide"><div class="gh"><span id="gstep"></span><div class="dots" id="gdots"></div></div><h2 id="gt"></h2><p id="gx"></p><div class="ctl"><button id="gback">← Back</button><button class="p" id="gnext">Next →</button><button id="gfree">Explore freely</button></div></div>
+<div class="top">
+ <div class="card">
+  <canvas id="main" width="600" height="600"></canvas>
+  <div class="ctl">
+   <button class="p" id="play">Pause</button>
+   <button id="reset">Reset</button>
+   <label>Speed <input type="range" id="spd" min="0.02" max="5" step="0.01" value="0.3"><span id="spdv"></span></label>
+  </div>
+  <div class="ctl">
+   <label>Moon spin
+    <select id="rate"><option value="1">Tidally locked (1 turn per orbit)</option><option value="0">Not spinning</option><option value="3">Spinning fast (3 per orbit)</option></select>
+   </label>
+   <button id="relock">Re-lock face to Earth</button>
+   <label><input type="checkbox" id="ghost"> Show the Moon at 8 points of its orbit</label>
+  </div>
+  <div class="msg" id="msg"></div>
+ </div>
+ <div class="card">
+  <b>What would you try?</b>
+  <ul>
+   <li>Keep it locked and watch the Moon’s two halves: the <b style="color:#d9a62e">gold near side</b> (with the red dot) always faces Earth, while the <b style="color:#5b7fd1">blue far side</b> always faces away. The Moon is spinning: the colours turn once per orbit.</li><li>Switch to “Not spinning” and the same colours stay pointed in one direction in space instead.</li>
+   <li>Look at the four faces on the left of each card: every observer who can see the Moon sees the same craters and seas.</li>
+   <li>Switch to “Not spinning” or “Spinning fast” and see the faces change as the Moon orbits.</li>
+   <li>Slow the speed to follow one observer from day to night. The Moon is only visible while it is above that person’s horizon.</li>
+  </ul>
+  <div class="cap" style="margin-top:10px">Earth spins once per day (about 1 turn/day), the Moon orbits once in 27.3 days, and the Sun’s direction slowly turns, which creates the phases. Observers stand on the equator and are seen from above the North Pole.</div>
+ </div>
+</div>
+<div class="obs" id="obs"></div>
+<div class="card" style="margin-top:12px"><b>Explain it in 30 seconds</b><ul><li>Walk once around a table while always facing the table. You turn around exactly once, and your face never looks away from it.</li><li>The Moon does the same: one spin per orbit, so one face always looks at Earth.</li><li>It is not a coincidence. Earth’s tides slowed the Moon’s spin long ago until it matched its orbit.</li></ul></div>
+<div class="card" style="margin-top:12px"><b>Check your understanding</b><div id="qz"></div></div>
+<div class="card src"><b>Sources and notes</b><ul><li>Orbit values (eccentricity 0.0549, inclination 5.145°, axial tilt 6.68°, period 27.32 d, recession 3.8 cm/yr): <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html" target="_blank" rel="noopener">NASA Moon Fact Sheet</a></li><li>Libration and the 59% visible surface: <a href="https://www.britannica.com/topic/libration" target="_blank" rel="noopener">Britannica</a>, <a href="https://pwg.gsfc.nasa.gov/stargaze/Smoon4.htm" target="_blank" rel="noopener">NASA Stargazers</a></li><li>Tidal-locking theory: Gladman et al. (1996), <i>Icarus</i> 122, 166–192</li><li>This is a simplified model: circular orbit, observers on the equator, no libration, and sizes and distances are not to scale. The Moon is drawn much closer than reality, so the differences between the four people’s views are exaggerated (real parallax is under 1°).</li></ul></div>
+</div>
+<script>
+const TAU=Math.PI*2,MP=27.32,D=205,RE=42,RM=20,N=120;
+const cols=['#ff6b6b','#ffd166','#4ecdc4','#a78bfa'],names=['A','B','C','D'];
+const S={t:0,earth:0,orb:0,spin:0,sun:Math.PI,play:true,speed:.3,rate:1};
+const $=id=>document.getElementById(id);
+const cv=$('main'),cx=cv.getContext('2d');
+const stars=Array.from({length:70},()=>[Math.random()*600,Math.random()*600,Math.random()*1.3+.3]);
+const obsEls=names.map((n,i)=>{const d=document.createElement('div');d.className='card';d.style.borderColor=cols[i];
+ d.innerHTML='<canvas width="'+N+'" height="'+N+'"></canvas><div class="cap"></div>';$('obs').appendChild(d);
+ return{c:d.querySelector('canvas'),cap:d.querySelector('.cap')}});
+const F=[[-15,35,18,.55],[18,28,10,.5],[31,8,13,.5],[59,17,6,.55],[-15,-20,14,.4],[-55,15,22,.5],[-12,-42,2.5,-1.2]];
+const wr=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const wd=a=>((a+540)%360)-180;
+function renderMoon(c,cc,psi,vis){
+ const g=c.getContext('2d');g.clearRect(0,0,N,N);
+ if(!vis){g.fillStyle='#8a93a8';g.font='12px system-ui';g.textAlign='center';g.fillText('Moon below',N/2,N/2-2);g.fillText('the horizon',N/2,N/2+13);return}
+ const im=g.createImageData(N,N),R=N/2-3,sp=Math.sin(psi),cp=Math.cos(psi);
+ for(let py=0;py<N;py++)for(let px=0;px<N;px++){
+  const x=(px+.5-N/2)/R,y=-(py+.5-N/2)/R,r2=x*x+y*y,k=(py*N+px)*4;
+  if(r2>1)continue;
+  const z=Math.sqrt(1-r2),lat=Math.asin(y)*57.2958,lon=(cc+Math.atan2(x,z))*57.2958,cl=Math.cos(lat/57.2958);
+  let s=0;for(const f of F){const dl=wd(lon-f[0])*cl,db=lat-f[1];s+=f[3]*Math.exp(-(dl*dl+db*db)/(2*f[2]*f[2]))}
+  const v=Math.max(60,Math.min(255,215*(1-Math.min(.55,s))+(s<0?-s*40:0)));
+  const lit=x*sp+z*cp,f=lit>0?.12+.88*Math.min(1,lit*2.5):.07;
+  im.data[k]=v*f;im.data[k+1]=v*f*.97;im.data[k+2]=v*f*.9;im.data[k+3]=255}
+ g.putImageData(im,0,0);
+ const z0=Math.cos(cc);if(z0>0){g.fillStyle='#ff4d4d';g.beginPath();g.arc(N/2-Math.sin(cc)*R,N/2,3.5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.stroke()}
+}
+function hm(h){const m=Math.round(h*60)%1440,H=Math.floor(m/60),M=m%60;return(H<10?'0':'')+H+':'+(M<10?'0':'')+M}
+function draw(){
+ const sA=S.sun,M=[D*Math.cos(S.orb),D*Math.sin(S.orb)],a=S.spin+Math.PI;
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#05070d';cx.fillRect(0,0,600,600);
+ cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=.5;cx.fillRect(s[0],s[1],s[2],s[2])});cx.globalAlpha=1;
+ cx.setTransform(1,0,0,-1,300,300);
+ const sx=Math.cos(sA),sy=Math.sin(sA);
+ cx.strokeStyle='rgba(255,220,100,.18)';cx.lineWidth=2;
+ [-70,0,70].forEach(o=>{cx.beginPath();cx.moveTo(sx*280-sy*o,sy*280+sx*o);cx.lineTo(-sx*280-sy*o,-sy*280+sx*o);cx.stroke()});
+ cx.fillStyle='#ffcf4d';cx.beginPath();cx.arc(sx*268,sy*268,13,0,TAU);cx.fill();
+ cx.strokeStyle='rgba(255,255,255,.25)';cx.setLineDash([4,6]);cx.beginPath();cx.arc(0,0,D,0,TAU);cx.stroke();cx.setLineDash([]);
+ // Earth
+ cx.fillStyle='#2a6fb5';cx.beginPath();cx.arc(0,0,RE,0,TAU);cx.fill();
+ cx.strokeStyle='#3fae5a';cx.lineWidth=7;cx.beginPath();cx.arc(0,0,RE-4,S.earth-.55,S.earth+.55);cx.stroke();
+ cx.fillStyle='rgba(0,0,10,.62)';cx.beginPath();cx.arc(0,0,RE,sA+Math.PI/2,sA+1.5*Math.PI);cx.closePath();cx.fill();
+ if(S.ghost)for(let k=0;k<8;k++){const th=k*Math.PI/4,gx=D*Math.cos(th),gy=D*Math.sin(th),ga=S.spin+S.rate*(th-S.orb)+Math.PI,gr=10;
+  cx.globalAlpha=.85;cx.fillStyle='#f2c14e';cx.beginPath();cx.arc(gx,gy,gr,ga-Math.PI/2,ga+Math.PI/2);cx.closePath();cx.fill();
+  cx.fillStyle='#5b7fd1';cx.beginPath();cx.arc(gx,gy,gr,ga+Math.PI/2,ga+1.5*Math.PI);cx.closePath();cx.fill();cx.globalAlpha=1}
+ // Moon
+ cx.fillStyle='#f2c14e';cx.beginPath();cx.arc(M[0],M[1],RM,a-Math.PI/2,a+Math.PI/2);cx.closePath();cx.fill();
+ cx.fillStyle='#5b7fd1';cx.beginPath();cx.arc(M[0],M[1],RM,a+Math.PI/2,a+1.5*Math.PI);cx.closePath();cx.fill();
+ cx.fillStyle='rgba(0,0,12,.58)';cx.beginPath();cx.arc(M[0],M[1],RM,sA+Math.PI/2,sA+1.5*Math.PI);cx.closePath();cx.fill();
+ cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(M[0]-Math.sin(a)*RM,M[1]+Math.cos(a)*RM);cx.lineTo(M[0]+Math.sin(a)*RM,M[1]-Math.cos(a)*RM);cx.stroke();
+ cx.strokeStyle='#ff4d4d';cx.lineWidth=2;cx.beginPath();cx.moveTo(M[0],M[1]);cx.lineTo(M[0]+Math.cos(a)*(RM+12),M[1]+Math.sin(a)*(RM+12));cx.stroke();
+ cx.fillStyle='#ff4d4d';cx.beginPath();cx.arc(M[0]+Math.cos(a)*RM*.75,M[1]+Math.sin(a)*RM*.75,3.8,0,TAU);cx.fill();
+ // observers
+ const info=[];
+ for(let i=0;i<4;i++){
+  const al=S.earth+i*TAU/4,n=[Math.cos(al),Math.sin(al)],P=[RE*n[0],RE*n[1]];
+  const tm=[M[0]-P[0],M[1]-P[1]],vis=n[0]*tm[0]+n[1]*tm[1]>0;
+  cx.strokeStyle=cols[i];cx.globalAlpha=vis?.9:.25;cx.lineWidth=vis?1.5:1;if(!vis)cx.setLineDash([3,5]);
+  cx.beginPath();cx.moveTo(P[0],P[1]);cx.lineTo(M[0],M[1]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
+  cx.lineWidth=2;cx.beginPath();cx.moveTo(P[0]-n[1]*16+n[0]*3,P[1]+n[0]*16+n[1]*3);cx.lineTo(P[0]+n[1]*16+n[0]*3,P[1]-n[0]*16+n[1]*3);cx.stroke();
+  cx.fillStyle=cols[i];cx.beginPath();cx.arc(P[0],P[1],5,0,TAU);cx.fill();
+  const g=Math.atan2(-tm[1],-tm[0]),cc=wr(g-a),psi=wr(sA-g);
+  const mv=[Math.cos(a),Math.sin(a)],faceVis=mv[0]*(-tm[0])+mv[1]*(-tm[1])>0;
+  const hr=((12+24*(al-sA)/TAU)%24+24)%24,day=n[0]*sx+n[1]*sy>0;
+  info.push({cc,psi,vis,faceVis,hr,day,P,n});
+ }
+ cx.setTransform(1,0,0,1,0,0);
+ cx.font='bold 14px system-ui';cx.textAlign='center';cx.textBaseline='middle';
+ info.forEach((o,i)=>{cx.fillStyle=cols[i];cx.fillText(names[i],300+(RE+17)*o.n[0],300-(RE+17)*o.n[1])});
+ cx.font='12px system-ui';cx.fillStyle='#cfd6e6';cx.textAlign='left';
+ cx.fillText('View from above the North Pole',10,18);
+ cx.fillStyle='#ffcf4d';cx.fillText('To the Sun',sx*268+300-24,300-sy*268+(sy>0?24:-24));
+ cx.fillStyle='#f2c14e';cx.fillText('■ Moon near side (red dot)',10,586);cx.fillStyle='#5b7fd1';cx.fillText('■ far side',178,586);cx.fillStyle='#cfd6e6';cx.fillText('Shaded half = night on the Moon',250,586);
+ cx.fillStyle='#cfd6e6';cx.fillText('Earth ↺ 1 turn/day · Moon orbits ↺ 27.3 days',10,568);
+ cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('Moon',300+M[0],300-M[1]+RM+14);
+ info.forEach((o,i)=>{
+  renderMoon(obsEls[i].c,o.cc,o.psi,o.vis);
+  obsEls[i].cap.innerHTML='<b style="color:'+cols[i]+'">Person '+names[i]+'</b> · '+hm(o.hr)+' '+(o.day?'☀ day':'☾ night')+'<br>Moon: <b>'+(o.vis?'above horizon':'below horizon')+'</b><br>'+(o.vis?'Red-dot face: <b>'+(o.faceVis?'visible':'turned away')+'</b>':'—');
+ });
+ $('spdv').textContent=S.speed.toFixed(2)+' d/s';
+ const r=S.rate,dayN=S.t.toFixed(1);const el=((S.orb-S.sun)%TAU+TAU)%TAU,ph=['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'][Math.round(el/(Math.PI/4))%8]+' ('+Math.round((1-Math.cos(el))*50)+'% lit)';
+ $('msg').innerHTML='Day '+dayN+' · '+ph+' · '+(r==1?'<b>Locked:</b> the Moon turns once per orbit, so its red-dot face always points at Earth. Everyone who can see the Moon sees the same face.':r==0?'<b>Not spinning:</b> the Moon keeps pointing the same way in space, so over a month we would see all its sides.':'<b>Spinning fast:</b> the Moon turns 3 times per orbit, so the face we see keeps changing.');
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(S.play){const d=dt*S.speed;S.t+=d;S.earth+=TAU*1.00274*d;const da=TAU*d/MP;S.orb+=da;S.spin+=S.rate*da;S.sun+=TAU*d/365.25}
+ draw();requestAnimationFrame(loop)}
+$('play').onclick=e=>{S.play=!S.play;e.target.textContent=S.play?'Pause':'Play'};
+$('spd').oninput=e=>S.speed=+e.target.value;
+$('rate').onchange=e=>S.rate=+e.target.value;
+$('relock').onclick=()=>{S.spin=S.orb};
+$('reset').onclick=()=>{Object.assign(S,{t:0,earth:0,orb:0,spin:0,sun:Math.PI});$('rate').value='1';S.rate=1};
+const steps=[
+{t:"The Moon goes around Earth",x:"Watch from above the North Pole. The Moon circles Earth once every 27.3 days, while Earth spins once a day (the green patch shows Earth turning). The Moon’s two halves are coloured: gold is the near side, blue is the far side.",rate:1,speed:.8},
+{t:"Imagine the Moon did not spin",x:"Here the Moon keeps pointing the same way in space. Gold faces Earth at the start, but later the blue half would face us. People on Earth would see every side of the Moon during one orbit.",rate:0,speed:.8},
+{t:"The real Moon spins once per orbit",x:"The real Moon turns exactly once per orbit, in step with its journey. Its gold face stays pointed at Earth, like a dancer who keeps facing a partner while circling. The Moon is spinning, just slowly.",rate:1,speed:.8},
+{t:"Same moment, different places on Earth",x:"Look at the four small Moons below. Whoever has the Moon above their horizon sees the same craters and seas. People on the far side of Earth cannot see the Moon at that moment, so they see no face at all.",rate:1,speed:.1},
+{t:"Day or night does not change the face",x:"Follow one person from day into night using their local time below. The Moon’s phase (the lit part) changes, but the pattern of dark seas stays in place: it is always the same face.",rate:1,speed:.12},
+{t:"Why did it lock?",x:"Earth’s gravity stretched the young Moon into a slight bulge pointing toward Earth. Earth kept pulling on that bulge and slowed the Moon’s spin until it matched its orbit. Small wobbles called libration let us see about 59% of the surface over time. Now press “Explore freely” and try the controls yourself.",rate:1,speed:.5}];
+let gi=0;const dots=$('gdots');
+steps.forEach((s,i)=>{const d=document.createElement('i');d.onclick=()=>showStep(i);dots.appendChild(d)});
+function showStep(i){gi=i;const s=steps[i];
+ if(i==0)Object.assign(S,{t:0,earth:0,orb:0,spin:0,sun:Math.PI});
+ S.spin=S.orb;S.rate=s.rate;S.speed=s.speed;S.play=true;
+ $('rate').value=s.rate;$('spd').value=s.speed;$('play').textContent='Pause';
+ $('gt').textContent=s.t;$('gx').textContent=s.x;$('gstep').textContent='Step '+(i+1)+' of '+steps.length;
+ [...dots.children].forEach((d,k)=>d.className=k==i?'on':'');
+ $('gback').disabled=i==0;$('gnext').disabled=i==steps.length-1}
+$('gnext').onclick=()=>showStep(gi+1);$('gback').onclick=()=>showStep(gi-1);
+$('gfree').onclick=()=>{$('gstep').textContent='Free explore';$('gt').textContent='Your turn';$('gx').textContent='Use the controls under the Moon view: change the speed, switch the Moon’s spin, or press Re-lock. Click a dot above to return to the tour.';[...dots.children].forEach(d=>d.className='')};
+$('ghost').onchange=e=>S.ghost=e.target.checked;
+const Q=[["If the Moon did not spin at all, what would people on Earth see over one orbit?",["Always the same face","Every side of the Moon, one after another","Only the far side"],1,"The Moon would keep pointing the same way in space, so all its sides would take turns facing us."],
+["How many times does the Moon spin on its axis during one orbit of Earth?",["Zero","Once","Twenty-seven"],1,"Exactly once, which is why one face keeps pointing at Earth."],
+["Two people on opposite sides of Earth look for the Moon at the same moment. What happens?",["They see opposite faces","One sees the near side; for the other the Moon is below the horizon","Both see the far side"],1,"Only the person with the Moon above their horizon sees it, and they see the near side."],
+["What slowed the Moon’s spin until it matched its orbit?",["Earth’s tidal pull on the Moon’s bulge","The solar wind","Friction with space dust"],0,"Earth’s gravity pulled on the Moon’s slight bulge and acted as a brake on its spin."]];
+const qz=$('qz');
+Q.forEach((q,qi)=>{const w=document.createElement('div');w.style.margin='10px 0';w.innerHTML='<div><b>'+(qi+1)+'.</b> '+q[0]+'</div>';const fb=document.createElement('div');fb.className='cap';
+ q[1].forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o;b.style.cssText='display:block;margin:4px 0;text-align:left;width:100%';b.onclick=()=>{fb.innerHTML=oi==q[2]?'<b style="color:#2e9e5b">Correct.</b> '+q[3]:'<b style="color:#d9534f">Not quite.</b> '+q[3]};w.appendChild(b)});
+ w.appendChild(fb);qz.appendChild(w)});
+showStep(0);
+requestAnimationFrame(loop);
+</script></body></html>
